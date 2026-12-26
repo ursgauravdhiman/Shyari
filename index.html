@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shayari & Post Card Generator</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp English + Hindi rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans Devanagari"', 'sans-serif'],
+            devanagari: ['"Noto Sans Devanagari"', '"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar for dark-mode UI */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f14; }
+    ::-webkit-scrollbar-thumb { background: #273340; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38444d; }
+
+    /* Smooth range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #273340;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1d9bf0;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+
+    /* Card theme classes */
+    .theme-dim { background-color: #15202B; color: #F7F9F9; }
+    .theme-lightsout { background-color: #000000; color: #E7E9EA; }
+    .theme-light { background-color: #FFFFFF; color: #0F1419; }
+    .theme-gradient {
+      background: linear-gradient(135deg, #16222A 0%, #1D2B3A 45%, #2B3A55 100%);
+      color: #F8FAFC;
+    }
+
+    /* Subtle dot grid behind the preview stage */
+    .preview-stage {
+      background-color: #0b0f14;
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Initials avatar badge gradient */
+    .initials-badge {
+      background: linear-gradient(135deg, #334155 0%, #1d4ed8 100%);
+    }
+  </style>
+</head>
+<body class="bg-[#0b0f14] text-slate-100 font-sans min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-[#0b0f14]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">Shayari &amp; Post Card</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Safari &amp; GitHub Pages Ready • Native HD Export</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="headerSizeBadge" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-mono text-slate-300 bg-slate-800/80 border border-slate-700/80">1080 × 1080 px</span>
+
+        <button id="saveProfileBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+          </svg>
+          <span class="hidden sm:inline">Save Profile</span>
+        </button>
+
+        <button id="downloadBtn" type="button" class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-white shadow-lg shadow-sky-500/25 transition active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span id="downloadBtnText">Download PNG (HD)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- Live Preview Stage -->
+      <section class="lg:col-span-7 flex flex-col gap-4 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Preview
+          </span>
+          <span id="previewSizeLabel" class="text-xs text-slate-400 font-mono">1080 × 1080 px</span>
+        </div>
+
+        <div class="preview-stage rounded-2xl border border-slate-800 p-4 sm:p-8 lg:p-10 flex items-center justify-center min-h-[340px] sm:min-h-[440px] overflow-hidden shadow-inner">
+          <!-- Preview Card -->
+          <div id="quoteCard" class="theme-dim w-full max-w-[500px] rounded-xl shadow-2xl flex flex-col justify-center transition-all duration-200 relative overflow-hidden" style="padding: 44px; aspect-ratio: 1 / 1;">
+
+            <!-- Card Header: Circular Avatar / Initials Badge + Name + Handle -->
+            <div class="flex items-center gap-3.5 sm:gap-4 mb-5 sm:mb-6">
+              <div class="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden ring-1 ring-white/15">
+                <img
+                  id="previewAvatarImg"
+                  src=""
+                  alt="Profile photo"
+                  crossorigin="anonymous"
+                  class="w-full h-full object-cover hidden"
+                >
+                <div
+                  id="previewAvatarFallback"
+                  class="initials-badge w-full h-full flex items-center justify-center text-white font-bold text-lg sm:text-xl tracking-wide select-none"
+                >GD</div>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <h2 id="previewName" class="font-bold text-[17px] sm:text-[19px] leading-tight truncate">Gaurav Dhiman</h2>
+                  <svg id="previewBadge" class="w-[18px] h-[18px] text-[#1D9BF0] shrink-0 hidden" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified">
+                    <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+                  </svg>
+                </div>
+                <p id="previewHandle" class="text-[14px] sm:text-[15px] leading-snug truncate opacity-60">@ursgauravdhiman</p>
+              </div>
+            </div>
+
+            <!-- Card Body: Shayari / Post Text -->
+            <div
+              id="previewText"
+              class="font-devanagari whitespace-pre-wrap break-words text-left"
+              style="font-size: 22px; line-height: 1.55;"
+            ></div>
+
+            <!-- Signature Line -->
+            <div
+              id="previewSignature"
+              class="font-devanagari whitespace-pre-wrap break-words text-left mt-3 opacity-90"
+              style="font-size: 20px; line-height: 1.45;"
+            ></div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 px-1 text-center sm:text-left">
+          Safari tip: Tap <strong class="text-slate-300">Download PNG (HD)</strong> to open the preview modal, then use <strong class="text-slate-300">Share / Save to Photos</strong> or touch &amp; hold the image.
+        </p>
+      </section>
+
+      <!-- Editor Controls Panel -->
+      <section class="lg:col-span-5 flex flex-col gap-5">
+        <div class="bg-[#111820] border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-6">
+
+          <!-- 1. Profile & Logo Section -->
+          <div class="flex flex-col gap-4">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Profile &amp; Logo</h3>
+
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-slate-700 shrink-0 relative">
+                <img
+                  id="controlAvatarImg"
+                  src=""
+                  alt="Avatar preview"
+                  crossorigin="anonymous"
+                  class="w-full h-full object-cover hidden"
+                >
+                <div
+                  id="controlAvatarFallback"
+                  class="initials-badge w-full h-full flex items-center justify-center text-white font-bold text-xl select-none"
+                >GD</div>
+              </div>
+
+              <div class="flex flex-col gap-2 flex-1">
+                <div class="flex flex-wrap gap-2">
+                  <label for="avatarUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    Upload Logo / Photo
+                  </label>
+                  <input id="avatarUpload" type="file" accept="image/*" class="hidden">
+
+                  <button id="removeLogoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:text-white bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition">
+                    Remove Logo
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-snug">
+                  Tries <code class="text-slate-400">./logo.png</code> by default; falls back seamlessly to initials if missing.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="nameInput" class="block text-xs font-medium text-slate-300 mb-1.5">Display Name</label>
+                <input
+                  id="nameInput"
+                  type="text"
+                  value="Gaurav Dhiman"
+                  placeholder="Your Name"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f14] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition"
+                >
+              </div>
+              <div>
+                <label for="handleInput" class="block text-xs font-medium text-slate-300 mb-1.5">Handle</label>
+                <input
+                  id="handleInput"
+                  type="text"
+                  value="@ursgauravdhiman"
+                  placeholder="@handle"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f14] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition"
+                >
+              </div>
+            </div>
+
+            <!-- Verified Badge Toggle -->
+            <label class="flex items-center justify-between cursor-pointer pt-1">
+              <span class="text-sm text-slate-300 flex items-center gap-2">
+                Verified Badge
+                <svg class="w-4 h-4 text-[#1D9BF0]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
+                </svg>
+              </span>
+              <div class="relative inline-flex items-center">
+                <input id="badgeToggle" type="checkbox" class="sr-only peer">
+                <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+              </div>
+            </label>
+          </div>
+
+          <hr class="border-slate-800">
+
+          <!-- 2. Shayari / Post Content -->
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Shayari / Post Text</h3>
+              <button id="clearTextBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-rose-300 hover:bg-rose-500/10 border border-slate-700 transition">
+                Clear
+              </button>
+            </div>
+
+            <textarea
+              id="textInput"
+              rows="5"
+              placeholder="Write your shayari, quote, or thoughts here..."
+              class="w-full px-3.5 py-3 rounded-xl bg-[#0b0f14] border border-slate-700/80 text-sm text-white placeholder-slate-500 font-devanagari leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition resize-y"
+            ></textarea>
+
+            <div>
+              <label for="signatureInput" class="block text-xs font-medium text-slate-300 mb-1.5">Signature Line (optional)</label>
+              <input
+                id="signatureInput"
+                type="text"
+                value="~गौरव धीमान"
+                placeholder="~Your Name"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f14] border border-slate-700/80 text-sm text-white font-devanagari placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition"
+              >
+            </div>
+          </div>
+
+          <hr class="border-slate-800">
+
+          <!-- 3. Appearance & Sliders -->
+          <div class="flex flex-col gap-5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Appearance</h3>
+
+            <div>
+              <span class="block text-xs font-medium text-slate-300 mb-2">Background Theme</span>
+              <div class="grid grid-cols-2 gap-2" id="themeSelector">
+                <button type="button" data-theme="theme-dim" class="theme-btn flex items-center gap-2 px-3 py-2.5 rounded-xl border border-sky-500 bg-sky-500/10 text-xs font-medium text-white transition">
+                  <span class="w-4 h-4 rounded-full bg-[#15202B] border border-slate-500 shrink-0"></span>
+                  Dim (#15202B)
+                </button>
+                <button type="button" data-theme="theme-lightsout" class="theme-btn flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-xs font-medium text-slate-300 hover:border-slate-500 transition">
+                  <span class="w-4 h-4 rounded-full bg-black border border-slate-600 shrink-0"></span>
+                  Lights Out
+                </button>
+                <button type="button" data-theme="theme-light" class="theme-btn flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-xs font-medium text-slate-300 hover:border-slate-500 transition">
+                  <span class="w-4 h-4 rounded-full bg-white border border-slate-300 shrink-0"></span>
+                  Light
+                </button>
+                <button type="button" data-theme="theme-gradient" class="theme-btn flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-xs font-medium text-slate-300 hover:border-slate-500 transition">
+                  <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#16222A] to-[#2B3A55] border border-slate-400/60 shrink-0"></span>
+                  Soft Gradient
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="fontSizeSlider" class="font-medium text-slate-300">Font Size</label>
+                  <span id="fontSizeValue" class="text-sky-400 font-mono">22px</span>
+                </div>
+                <input id="fontSizeSlider" type="range" min="14" max="36" step="1" value="22" class="w-full">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="paddingSlider" class="font-medium text-slate-300">Card Padding</label>
+                  <span id="paddingValue" class="text-sky-400 font-mono">44px</span>
+                </div>
+                <input id="paddingSlider" type="range" min="20" max="80" step="2" value="44" class="w-full">
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-slate-800">
+
+          <!-- 4. Image Size & Aspect Ratio -->
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Image Size &amp; Aspect Ratio</h3>
+              <span id="sizeBadgeInline" class="text-[11px] font-mono text-sky-400">1080 × 1080</span>
+            </div>
+
+            <!-- Preset Buttons -->
+            <div class="grid grid-cols-2 gap-2" id="sizePresetSelector">
+              <button type="button" data-size="square" class="size-preset-btn flex flex-col items-start px-3 py-2.5 rounded-xl border border-sky-500 bg-sky-500/10 text-left transition">
+                <span class="text-xs font-semibold text-white">Auto / Post (1:1)</span>
+                <span class="text-[11px] text-slate-400">1080 × 1080 px</span>
+              </button>
+              <button type="button" data-size="portrait" class="size-preset-btn flex flex-col items-start px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-left hover:border-slate-500 transition">
+                <span class="text-xs font-semibold text-slate-200">Portrait (4:5)</span>
+                <span class="text-[11px] text-slate-400">1080 × 1350 px</span>
+              </button>
+              <button type="button" data-size="story" class="size-preset-btn flex flex-col items-start px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-left hover:border-slate-500 transition">
+                <span class="text-xs font-semibold text-slate-200">Story / Reel (9:16)</span>
+                <span class="text-[11px] text-slate-400">1080 × 1920 px</span>
+              </button>
+              <button type="button" data-size="landscape" class="size-preset-btn flex flex-col items-start px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-left hover:border-slate-500 transition">
+                <span class="text-xs font-semibold text-slate-200">Landscape (16:9)</span>
+                <span class="text-[11px] text-slate-400">1280 × 720 px</span>
+              </button>
+              <button type="button" data-size="custom" class="size-preset-btn col-span-2 flex flex-col items-start px-3 py-2.5 rounded-xl border border-slate-700 bg-[#0b0f14] text-left hover:border-slate-500 transition">
+                <span class="text-xs font-semibold text-slate-200">Custom Size</span>
+                <span class="text-[11px] text-slate-400">Set custom width &amp; height (300 – 4000 px)</span>
+              </button>
+            </div>
+
+            <!-- Custom Width & Height Inputs -->
+            <div id="customSizeContainer" class="hidden flex-col gap-2">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="customWidthInput" class="block text-[11px] font-medium text-slate-300 mb-1">Width (px)</label>
+                  <input id="customWidthInput" type="number" min="300" max="4000" value="1080" class="w-full px-3 py-2 rounded-xl bg-[#0b0f14] border border-slate-700/80 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition">
+                </div>
+                <div>
+                  <label for="customHeightInput" class="block text-[11px] font-medium text-slate-300 mb-1">Height (px)</label>
+                  <input id="customHeightInput" type="number" min="300" max="4000" value="1080" class="w-full px-3 py-2 rounded-xl bg-[#0b0f14] border border-slate-700/80 text-sm text-white font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition">
+                </div>
+              </div>
+              <p id="customSizeError" class="text-[11px] text-amber-300 hidden">Values clamped between 300 and 4000 px.</p>
+            </div>
+
+            <!-- Export Quality / Scale Selector -->
+            <div class="flex flex-col gap-2 pt-1">
+              <span class="text-xs font-medium text-slate-300">Export Quality / Scale</span>
+              <div class="grid grid-cols-3 rounded-xl bg-[#0b0f14] border border-slate-700/80 p-1 gap-1" id="scaleSelector">
+                <button type="button" data-scale="1" class="scale-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500 text-white transition">1× Standard</button>
+                <button type="button" data-scale="2" class="scale-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">2× HD</button>
+                <button type="button" data-scale="3" class="scale-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">3× Ultra HD</button>
+              </div>
+            </div>
+
+            <!-- Live Output Dimensions Readout -->
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0b0f14] border border-slate-800/80 text-xs">
+              <span class="text-slate-400">Output:</span>
+              <span id="outputDimensionsText" class="font-mono font-semibold text-sky-400">1080 × 1080 px</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm max-w-[90vw]">
+    <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- Safari-Friendly Preview & Save Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-[#111820] border border-slate-700 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Preview &amp; Save HD Card</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            <strong>iOS / iPadOS Safari:</strong> Long-press the preview image → <em>Save to Photos</em>.<br>
+            <strong>Mac Safari:</strong> Right-click the image → <em>Save Image As…</em>
+          </p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Rendered real PNG <img> from Blob URL -->
+      <div class="rounded-xl overflow-hidden border border-slate-700/80 bg-[#0b0f14] flex items-center justify-center p-2">
+        <img id="exportModalImg" src="" alt="Generated Shayari Card" class="max-w-full max-h-[50vh] h-auto rounded-lg shadow-lg">
+      </div>
+
+      <div id="exportModalMeta" class="text-[11px] font-mono text-slate-400 text-center"></div>
+      <div id="exportModalError" class="hidden text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 leading-relaxed"></div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button id="saveFileBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-white shadow-lg shadow-sky-500/20 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          <span>Save File</span>
+        </button>
+
+        <button id="shareImageBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/20 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          <span>Share / Save to Photos</span>
+        </button>
+
+        <button id="copyImageBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition active:scale-95">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span>Copy Image</span>
+        </button>
+
+        <button id="openNewTabBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition active:scale-95">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+          <span>Open Image in New Tab</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SAMPLE_SHAYARI = `तू है मैं हूँ और है ये बरसाते ये हसीन सी रातें और तेरी मेरी बाते....
+तू है मैं हूँ और है ये बाते कुछ हसी की तो कुछ प्यार की बाते....
+कुछ हसी की तो कुछ प्यार की बाते कभी कभी तकरार की बाते, तू है मैं हूँ और है ये बरसाते..!!`;
+
+      const STORAGE_KEY = 'shayari_card_profile_v3';
+
+      const THEME_CONFIG = {
+        'theme-dim': { bg: '#15202B', text: '#F7F9F9', muted: 'rgba(247,249,249,0.62)', isGradient: false },
+        'theme-lightsout': { bg: '#000000', text: '#E7E9EA', muted: 'rgba(231,233,234,0.62)', isGradient: false },
+        'theme-light': { bg: '#FFFFFF', text: '#0F1419', muted: 'rgba(15,20,25,0.62)', isGradient: false },
+        'theme-gradient': { bg: '#1D2B3A', text: '#F8FAFC', muted: 'rgba(248,250,252,0.68)', isGradient: true }
+      };
+
+      const SIZE_PRESETS = {
+        square: { width: 1080, height: 1080 },
+        portrait: { width: 1080, height: 1350 },
+        story: { width: 1080, height: 1920 },
+        landscape: { width: 1280, height: 720 },
+        custom: { width: 1080, height: 1080 }
+      };
+
+      // DOM References
+      const quoteCard = document.getElementById('quoteCard');
+      const previewAvatarImg = document.getElementById('previewAvatarImg');
+      const previewAvatarFallback = document.getElementById('previewAvatarFallback');
+      const controlAvatarImg = document.getElementById('controlAvatarImg');
+      const controlAvatarFallback = document.getElementById('controlAvatarFallback');
+      const previewName = document.getElementById('previewName');
+      const previewHandle = document.getElementById('previewHandle');
+      const previewBadge = document.getElementById('previewBadge');
+      const previewText = document.getElementById('previewText');
+      const previewSignature = document.getElementById('previewSignature');
+
+      const avatarUpload = document.getElementById('avatarUpload');
+      const removeLogoBtn = document.getElementById('removeLogoBtn');
+      const nameInput = document.getElementById('nameInput');
+      const handleInput = document.getElementById('handleInput');
+      const badgeToggle = document.getElementById('badgeToggle');
+      const textInput = document.getElementById('textInput');
+      const signatureInput = document.getElementById('signatureInput');
+      const clearTextBtn = document.getElementById('clearTextBtn');
+
+      const fontSizeSlider = document.getElementById('fontSizeSlider');
+      const fontSizeValue = document.getElementById('fontSizeValue');
+      const paddingSlider = document.getElementById('paddingSlider');
+      const paddingValue = document.getElementById('paddingValue');
+
+      const saveProfileBtn = document.getElementById('saveProfileBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const downloadBtnText = document.getElementById('downloadBtnText');
+
+      const headerSizeBadge = document.getElementById('headerSizeBadge');
+      const previewSizeLabel = document.getElementById('previewSizeLabel');
+      const sizeBadgeInline = document.getElementById('sizeBadgeInline');
+      const outputDimensionsText = document.getElementById('outputDimensionsText');
+      const customSizeContainer = document.getElementById('customSizeContainer');
+      const customWidthInput = document.getElementById('customWidthInput');
+      const customHeightInput = document.getElementById('customHeightInput');
+      const customSizeError = document.getElementById('customSizeError');
+
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMessage = document.getElementById('toastMessage');
+
+      const exportModal = document.getElementById('exportModal');
+      const exportModalImg = document.getElementById('exportModalImg');
+      const exportModalMeta = document.getElementById('exportModalMeta');
+      const exportModalError = document.getElementById('exportModalError');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const saveFileBtn = document.getElementById('saveFileBtn');
+      const shareImageBtn = document.getElementById('shareImageBtn');
+      const copyImageBtn = document.getElementById('copyImageBtn');
+      const openNewTabBtn = document.getElementById('openNewTabBtn');
+
+      // App State
+      let currentAvatarSrc = '';
+      let currentTheme = 'theme-dim';
+      let currentSizePreset = 'square';
+      let currentExportScale = 1;
+      let customWidth = 1080;
+      let customHeight = 1080;
+      let lastBlob = null;
+      let lastBlobUrl = '';
+      let toastTimer = null;
+
+      function showToast(message, isError = false) {
+        if (!toast) return;
+        toastMessage.textContent = message;
+        toastIcon.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 2800);
+      }
+
+      function getBaseDimensions() {
+        if (currentSizePreset === 'custom') {
+          return { width: customWidth, height: customHeight };
+        }
+        const preset = SIZE_PRESETS[currentSizePreset] || SIZE_PRESETS.square;
+        return { width: preset.width, height: preset.height };
+      }
+
+      function getOutputDimensions() {
+        const base = getBaseDimensions();
+        return {
+          baseWidth: base.width,
+          baseHeight: base.height,
+          outWidth: Math.round(base.width * currentExportScale),
+          outHeight: Math.round(base.height * currentExportScale)
+        };
+      }
+
+      function updateSizeUI() {
+        const { baseWidth, baseHeight, outWidth, outHeight } = getOutputDimensions();
+        const outText = `${outWidth} × ${outHeight} px`;
+
+        headerSizeBadge.textContent = outText;
+        previewSizeLabel.textContent = outText;
+        sizeBadgeInline.textContent = `${baseWidth} × ${baseHeight}`;
+        outputDimensionsText.textContent = outText;
+
+        customSizeContainer.classList.toggle('hidden', currentSizePreset !== 'custom');
+        customSizeContainer.classList.toggle('flex', currentSizePreset === 'custom');
+
+        document.querySelectorAll('.size-preset-btn').forEach(btn => {
+          const isActive = btn.dataset.size === currentSizePreset;
+          btn.classList.toggle('border-sky-500', isActive);
+          btn.classList.toggle('bg-sky-500/10', isActive);
+          btn.classList.toggle('border-slate-700', !isActive);
+          btn.classList.toggle('bg-[#0b0f14]', !isActive);
+          const title = btn.querySelector('span:first-child');
+          if (title) {
+            title.classList.toggle('text-white', isActive);
+            title.classList.toggle('text-slate-200', !isActive);
+          }
+        });
+
+        document.querySelectorAll('.scale-btn').forEach(btn => {
+          const isActive = parseInt(btn.dataset.scale, 10) === currentExportScale;
+          btn.classList.toggle('bg-sky-500', isActive);
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('text-slate-300', !isActive);
+        });
+
+        // Update live preview aspect ratio and width
+        quoteCard.style.aspectRatio = `${baseWidth} / ${baseHeight}`;
+        if (baseHeight > baseWidth * 1.4) {
+          quoteCard.style.maxWidth = '360px';
+        } else if (baseWidth > baseHeight * 1.3) {
+          quoteCard.style.maxWidth = '640px';
+        } else {
+          quoteCard.style.maxWidth = '500px';
+        }
+      }
+
+      function applySizePreset(presetKey) {
+        currentSizePreset = SIZE_PRESETS[presetKey] ? presetKey : 'square';
+        updateSizeUI();
+      }
+
+      function applyCustomDimensions() {
+        let w = parseInt(customWidthInput.value, 10);
+        let h = parseInt(customHeightInput.value, 10);
+        let clamped = false;
+        if (isNaN(w) || w < 300) { w = 300; clamped = true; }
+        if (w > 4000) { w = 4000; clamped = true; }
+        if (isNaN(h) || h < 300) { h = 300; clamped = true; }
+        if (h > 4000) { h = 4000; clamped = true; }
+        customWidth = w;
+        customHeight = h;
+        customSizeError.classList.toggle('hidden', !clamped);
+        updateSizeUI();
+      }
+
+      function getInitials(name) {
+        const cleaned = (name || '').trim();
+        if (!cleaned) return 'GD';
+        const parts = cleaned.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+        return cleaned.slice(0, 2).toUpperCase();
+      }
+
+      function drawInitialsBadge(ctx, x, y, size, initials) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(x, y, x + size, y + size);
+        grad.addColorStop(0, '#334155');
+        grad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${Math.round(size * 0.38)}px "Inter", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(initials, x + size / 2, y + size / 2 + 1);
+        ctx.restore();
+      }
+
+      function showAvatarFallback() {
+        const initials = getInitials(nameInput.value);
+        previewAvatarImg.classList.add('hidden');
+        previewAvatarFallback.classList.remove('hidden');
+        previewAvatarFallback.textContent = initials;
+
+        controlAvatarImg.classList.add('hidden');
+        controlAvatarFallback.classList.remove('hidden');
+        controlAvatarFallback.textContent = initials;
+      }
+
+      function applyAvatarSrc(src) {
+        currentAvatarSrc = (src || '').trim();
+        if (!currentAvatarSrc) {
+          showAvatarFallback();
+          return;
+        }
+        const testImg = new Image();
+        testImg.crossOrigin = 'anonymous';
+        testImg.onload = () => {
+          if (testImg.complete && testImg.naturalWidth > 0) {
+            previewAvatarImg.src = currentAvatarSrc;
+            previewAvatarImg.classList.remove('hidden');
+            previewAvatarFallback.classList.add('hidden');
+
+            controlAvatarImg.src = currentAvatarSrc;
+            controlAvatarImg.classList.remove('hidden');
+            controlAvatarFallback.classList.add('hidden');
+          } else {
+            currentAvatarSrc = '';
+            showAvatarFallback();
+          }
+        };
+        testImg.onerror = () => {
+          currentAvatarSrc = '';
+          showAvatarFallback();
+        };
+        testImg.src = currentAvatarSrc;
+      }
+
+      function syncPreview() {
+        const name = nameInput.value.trim() || 'Display Name';
+        const handle = handleInput.value.trim() || '@handle';
+        previewName.textContent = name;
+        previewHandle.textContent = handle;
+        previewBadge.classList.toggle('hidden', !badgeToggle.checked);
+        previewText.textContent = textInput.value;
+
+        const sig = signatureInput.value.trim();
+        previewSignature.textContent = sig;
+        previewSignature.classList.toggle('hidden', !sig);
+
+        const fontSize = parseInt(fontSizeSlider.value, 10);
+        previewText.style.fontSize = `${fontSize}px`;
+        previewSignature.style.fontSize = `${Math.max(14, fontSize - 2)}px`;
+        fontSizeValue.textContent = `${fontSize}px`;
+
+        quoteCard.style.padding = `${paddingSlider.value}px`;
+        paddingValue.textContent = `${paddingSlider.value}px`;
+
+        if (!currentAvatarSrc) {
+          const initials = getInitials(nameInput.value);
+          previewAvatarFallback.textContent = initials;
+          controlAvatarFallback.textContent = initials;
+        }
+      }
+
+      function applyTheme(theme) {
+        currentTheme = THEME_CONFIG[theme] ? theme : 'theme-dim';
+        quoteCard.classList.remove('theme-dim', 'theme-lightsout', 'theme-light', 'theme-gradient');
+        quoteCard.classList.add(currentTheme);
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const isActive = btn.dataset.theme === currentTheme;
+          btn.classList.toggle('border-sky-500', isActive);
+          btn.classList.toggle('bg-sky-500/10', isActive);
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('border-slate-700', !isActive);
+          btn.classList.toggle('bg-[#0b0f14]', !isActive);
+          btn.classList.toggle('text-slate-300', !isActive);
+        });
+      }
+
+      function saveProfileToStorage() {
+        try {
+          const profile = {
+            name: nameInput.value,
+            handle: handleInput.value,
+            text: textInput.value,
+            badge: badgeToggle.checked,
+            signature: signatureInput.value,
+            theme: currentTheme,
+            avatar: currentAvatarSrc
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+          showToast('Profile saved to browser!');
+        } catch (err) {
+          showToast('Could not save (logo may be too large for localStorage).', true);
+        }
+      }
+
+      function loadSavedProfile() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (typeof saved.name === 'string') nameInput.value = saved.name;
+            if (typeof saved.handle === 'string') handleInput.value = saved.handle;
+            if (typeof saved.text === 'string' && saved.text.trim()) textInput.value = saved.text;
+            if (typeof saved.badge === 'boolean') badgeToggle.checked = saved.badge;
+            if (typeof saved.signature === 'string') signatureInput.value = saved.signature;
+            if (saved.theme) applyTheme(saved.theme);
+            if (saved.avatar) {
+              applyAvatarSrc(saved.avatar);
+              return;
+            }
+          }
+        } catch (err) {
+          // Ignore storage errors
+        }
+        // Try ./logo.png on GitHub Pages; gracefully falls back to GD initials badge
+        applyAvatarSrc('./logo.png');
+      }
+
+      function loadSafeImage(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img.complete && img.naturalWidth > 0 ? img : null);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      function wrapTextLines(ctx, text, maxWidth) {
+        const result = [];
+        const paragraphs = (text || '').split('\n');
+        for (const para of paragraphs) {
+          if (!para.trim()) {
+            result.push('');
+            continue;
+          }
+          const words = para.split(/\s+/);
+          let line = '';
+          for (const word of words) {
+            const testLine = line ? `${line} ${word}` : word;
+            if (ctx.measureText(testLine).width > maxWidth && line) {
+              result.push(line);
+              line = word;
+            } else {
+              line = testLine;
+            }
+          }
+          if (line) result.push(line);
+        }
+        return result;
+      }
+
+      async function renderCardToCanvas() {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const { baseWidth, baseHeight, outWidth, outHeight } = getOutputDimensions();
+        const theme = THEME_CONFIG[currentTheme] || THEME_CONFIG['theme-dim'];
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outWidth;
+        canvas.height = outHeight;
+        const ctx = canvas.getContext('2d');
+
+        // Scale proportionally relative to a ~540px logical card width
+        const baseScale = Math.min(baseWidth / 540, baseHeight / 540);
+        const totalScale = baseScale * currentExportScale;
+        const logicalWidth = outWidth / totalScale;
+        const logicalHeight = outHeight / totalScale;
+
+        ctx.scale(totalScale, totalScale);
+
+        // Background
+        if (theme.isGradient) {
+          const bgGrad = ctx.createLinearGradient(0, 0, logicalWidth, logicalHeight);
+          bgGrad.addColorStop(0, '#16222A');
+          bgGrad.addColorStop(0.45, '#1D2B3A');
+          bgGrad.addColorStop(1, '#2B3A55');
+          ctx.fillStyle = bgGrad;
+        } else {
+          ctx.fillStyle = theme.bg;
+        }
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+        const pad = Math.min(parseInt(paddingSlider.value, 10), logicalWidth * 0.12);
+        const innerWidth = logicalWidth - pad * 2;
+        const fontSize = parseInt(fontSizeSlider.value, 10);
+        const bodyLineHeight = fontSize * 1.55;
+        const sigSize = Math.max(14, fontSize - 2);
+        const sigLineHeight = sigSize * 1.45;
+        const avatarSize = 56;
+        const headerGap = 24;
+
+        ctx.font = `400 ${fontSize}px "Noto Sans Devanagari", "Inter", sans-serif`;
+        const bodyLines = wrapTextLines(ctx, textInput.value, innerWidth);
+
+        const sigText = signatureInput.value.trim();
+        ctx.font = `400 ${sigSize}px "Noto Sans Devanagari", "Inter", sans-serif`;
+        const sigLines = sigText ? wrapTextLines(ctx, sigText, innerWidth) : [];
+
+        const bodyHeight = bodyLines.length * bodyLineHeight;
+        const sigBlockHeight = sigLines.length > 0 ? 12 + sigLines.length * sigLineHeight : 0;
+        const contentHeight = avatarSize + headerGap + bodyHeight + sigBlockHeight;
+
+        let y = Math.max(pad * 0.7, (logicalHeight - contentHeight) / 2);
+
+        // 1. Safe Circular Avatar or Initials Fallback Badge
+        const avatarX = pad;
+        const avatarY = y;
+        const avatarImg = await loadSafeImage(currentAvatarSrc);
+        let drewAvatar = false;
+
+        if (avatarImg) {
+          try {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            const imgAspect = avatarImg.width / avatarImg.height;
+            let sx = 0, sy = 0, sSize = Math.min(avatarImg.width, avatarImg.height);
+            if (imgAspect > 1) {
+              sx = (avatarImg.width - avatarImg.height) / 2;
+              sSize = avatarImg.height;
+            } else if (imgAspect < 1) {
+              sy = (avatarImg.height - avatarImg.width) / 2;
+              sSize = avatarImg.width;
+            }
+            ctx.drawImage(avatarImg, sx, sy, sSize, sSize, avatarX, avatarY, avatarSize, avatarSize);
+            ctx.restore();
+            drewAvatar = true;
+          } catch (err) {
+            ctx.restore();
+          }
+        }
+
+        if (!drewAvatar) {
+          drawInitialsBadge(ctx, avatarX, avatarY, avatarSize, getInitials(nameInput.value));
+        }
+
+        // 2. Display Name + Verified Badge + Handle
+        const textX = avatarX + avatarSize + 16;
+        const nameText = nameInput.value.trim() || 'Display Name';
+        const handleText = handleInput.value.trim() || '@handle';
+
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme.text;
+        ctx.font = '700 19px "Inter", "Noto Sans Devanagari", sans-serif';
+        const nameY = avatarY + 6;
+        ctx.fillText(nameText, textX, nameY);
+
+        if (badgeToggle.checked && typeof Path2D !== 'undefined') {
+          const nameW = ctx.measureText(nameText).width;
+          ctx.save();
+          ctx.translate(textX + nameW + 7, nameY + 1);
+          ctx.scale(18 / 24, 18 / 24);
+          ctx.fillStyle = '#1D9BF0';
+          const badgePath = new Path2D('M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z');
+          ctx.fill(badgePath);
+          ctx.restore();
+        }
+
+        ctx.fillStyle = theme.muted;
+        ctx.font = '400 15px "Inter", "Noto Sans Devanagari", sans-serif';
+        ctx.fillText(handleText, textX, avatarY + 30);
+
+        // 3. Shayari Body Text
+        y += avatarSize + headerGap;
+        ctx.fillStyle = theme.text;
+        ctx.font = `400 ${fontSize}px "Noto Sans Devanagari", "Inter", sans-serif`;
+        for (const line of bodyLines) {
+          if (line) ctx.fillText(line, pad, y);
+          y += bodyLineHeight;
+        }
+
+        // 4. Optional Signature
+        if (sigLines.length > 0) {
+          y += 12;
+          ctx.globalAlpha = 0.9;
+          ctx.font = `400 ${sigSize}px "Noto Sans Devanagari", "Inter", sans-serif`;
+          for (const line of sigLines) {
+            ctx.fillText(line, pad, y);
+            y += sigLineHeight;
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        return canvas;
+      }
+
+      function getFilename() {
+        const safe = (handleInput.value || 'shayari').replace(/[^a-zA-Z0-9_-]/g, '');
+        const { outWidth, outHeight } = getOutputDimensions();
+        return `${safe || 'shayari'}-${outWidth}x${outHeight}.png`;
+      }
+
+      function showModalMessage(msg) {
+        exportModalError.textContent = msg;
+        exportModalError.classList.remove('hidden');
+      }
+
+      function openExportModal(blobUrl, outWidth, outHeight) {
+        exportModalImg.src = blobUrl;
+        exportModalMeta.textContent = `Rendered PNG: ${outWidth} × ${outHeight} px`;
+        exportModalError.classList.add('hidden');
+        exportModalError.textContent = '';
+        exportModal.classList.remove('hidden');
+        exportModal.classList.add('flex');
+      }
+
+      function closeExportModal() {
+        exportModal.classList.add('hidden');
+        exportModal.classList.remove('flex');
+      }
+
+      // Wire Live Input Listeners
+      [nameInput, handleInput, textInput, signatureInput].forEach(el => {
+        el.addEventListener('input', syncPreview);
+      });
+      badgeToggle.addEventListener('change', syncPreview);
+      fontSizeSlider.addEventListener('input', syncPreview);
+      paddingSlider.addEventListener('input', syncPreview);
+
+      saveProfileBtn.addEventListener('click', saveProfileToStorage);
+
+      avatarUpload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Please select a valid image file.', true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          applyAvatarSrc(event.target.result);
+          showToast('Logo uploaded!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      removeLogoBtn.addEventListener('click', () => {
+        currentAvatarSrc = '';
+        avatarUpload.value = '';
+        showAvatarFallback();
+        showToast('Logo removed. Using initials badge.');
+      });
+
+      clearTextBtn.addEventListener('click', () => {
+        textInput.value = '';
+        textInput.focus();
+        syncPreview();
+      });
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+      });
+
+      document.querySelectorAll('.size-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applySizePreset(btn.dataset.size));
+      });
+
+      document.querySelectorAll('.scale-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentExportScale = parseInt(btn.dataset.scale, 10) || 1;
+          updateSizeUI();
+        });
+      });
+
+      [customWidthInput, customHeightInput].forEach(input => {
+        input.addEventListener('input', applyCustomDimensions);
+        input.addEventListener('change', () => {
+          applyCustomDimensions();
+          customWidthInput.value = customWidth;
+          customHeightInput.value = customHeight;
+        });
+      });
+
+      closeModalBtn.addEventListener('click', closeExportModal);
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) closeExportModal();
+      });
+
+      saveFileBtn.addEventListener('click', () => {
+        if (!lastBlobUrl) return;
+        const a = document.createElement('a');
+        a.href = lastBlobUrl;
+        a.download = getFilename();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Download started!');
+      });
+
+      shareImageBtn.addEventListener('click', async () => {
+        if (!lastBlob) return;
+        try {
+          const file = new File([lastBlob], getFilename(), { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Shayari Card' });
+            showToast('Shared!');
+          } else {
+            showModalMessage('Direct Share is not supported here. Long-press (iOS) or right-click (Mac) the image above to save it.');
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showModalMessage('Share sheet unavailable. Long-press the image above → Save to Photos.');
+          }
+        }
+      });
+
+      copyImageBtn.addEventListener('click', async () => {
+        if (!lastBlob) return;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastBlob })]);
+            showToast('Image copied to clipboard!');
+          } else {
+            throw new Error('ClipboardItem unsupported');
+          }
+        } catch (err) {
+          showModalMessage('Copy Image is blocked by this browser. Long-press or right-click the image above to copy or save.');
+        }
+      });
+
+      openNewTabBtn.addEventListener('click', () => {
+        if (!lastBlobUrl) return;
+        const opened = window.open(lastBlobUrl, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          showModalMessage('Pop-up blocked. Long-press or right-click the image above to save it.');
+        }
+      });
+
+      downloadBtn.addEventListener('click', async () => {
+        downloadBtn.disabled = true;
+        downloadBtnText.textContent = 'Generating...';
+        try {
+          const canvas = await renderCardToCanvas();
+          canvas.toBlob((blob) => {
+            downloadBtn.disabled = false;
+            downloadBtnText.textContent = 'Download PNG (HD)';
+            if (!blob) {
+              showToast('Could not generate PNG. Please try again.', true);
+              return;
+            }
+            if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+            lastBlob = blob;
+            lastBlobUrl = URL.createObjectURL(blob);
+            openExportModal(lastBlobUrl, canvas.width, canvas.height);
+            showToast('HD card ready to save!');
+          }, 'image/png');
+        } catch (err) {
+          downloadBtn.disabled = false;
+          downloadBtnText.textContent = 'Download PNG (HD)';
+          console.error(err);
+          showToast('Export failed. Please try again.', true);
+        }
+      });
+
+      // Initialize
+      textInput.value = SAMPLE_SHAYARI;
+      loadSavedProfile();
+      updateSizeUI();
+      syncPreview();
+    })();
+  </script>
+</body>
+</html>
